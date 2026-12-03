@@ -222,7 +222,82 @@ loop_done:
 
 ---
 
-## 9. Full Program Example — String Compare
+## 9. Jump Table (Switch Case in Assembly)
+
+`cmp` + `je` chain works for small cases tapi gets slow bila banyak cases — CPU kena check satu-satu. **Jump table** = array of function/label addresses, index terus ke case yang betul. O(1) regardless of how many cases.
+
+```text
+switch(rdi):          jump table kat .data:
+  case 0 → case0      0x600000: address of case0
+  case 1 → case1      0x600008: address of case1
+  case 2 → case2      0x600010: address of case2
+  default → def
+```
+
+### How it works
+
+```asm
+.intel_syntax noprefix
+.global _start
+
+.section .data
+jump_table:
+    .quad case0     # slot 0 → address of case0
+    .quad case1     # slot 1 → address of case1
+    .quad case2     # slot 2 → address of case2
+
+.section .text
+_start:
+    mov rdi, 1              # rdi = index (the "switch" value)
+
+    cmp rdi, 2              # bounds check — index dalam range?
+    ja  def                 # kalau > 2, pergi default
+
+    lea rax, [rip + jump_table]   # rax = base address of table
+    mov rax, [rax + rdi*8]        # rax = table[index] → target address
+    jmp rax                       # jump terus ke case
+
+case0:
+    mov rdi, 0
+    jmp done
+
+case1:
+    mov rdi, 1
+    jmp done
+
+case2:
+    mov rdi, 2
+    jmp done
+
+def:
+    mov rdi, 99     # default case
+
+done:
+    mov rax, 60
+    syscall
+```
+
+Key line: `[rax + rdi*8]` — base address + (index × 8 bytes per pointer) = exact slot dalam table.
+
+### cmp chain vs jump table
+
+```text
+CMP CHAIN (slow for many cases):    JUMP TABLE (always O(1)):
+cmp rdi, 0                          lea rax, [rip + table]
+je  case0                           mov rax, [rax + rdi*8]
+cmp rdi, 1                          jmp rax
+je  case1
+cmp rdi, 2                          ← 3 instructions regardless
+je  case2                              of how many cases
+...
+← grows with every new case
+```
+
+Compiler (gcc/clang) auto-generate jump tables bila `switch` ada banyak cases yang rapat — boleh nampak pattern `[rax + rdi*8]` ni bila reverse engineer binary dalam Ghidra.
+
+---
+
+## 10. Full Program Example — String Compare
 Program lengkap yang compare input string dengan password, exit dengan code 0 kalau match.
 
 ```asm
