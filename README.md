@@ -18,3 +18,5 @@ Personal notes on Linux, security research, and CTF writeups. Currently deep div
 | [hex-negative-numbers.md](hex-negative-numbers.md) | Hex, binary conversion & two's complement |
 | [gdb-introspection.md](gdb-introspection.md) | objdump, strace & GDB for runtime analysis |
 | [control-flow-comparisons.md](control-flow-comparisons.md) | cmp, jumps, loops, arrays of pointers & full examples |
+| [shared-libraries-abi.md](shared-libraries-abi.md) | Shared libraries (.so), call mechanics, ABI & register shuffle |
+| [abi-functions-syscalls.md](abi-functions-syscalls.md) | ABI rules, library wrappers vs raw syscall, caller/callee-saved & stack LIFO |
