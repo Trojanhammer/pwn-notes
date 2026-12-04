@@ -20,3 +20,5 @@ Personal notes on Linux, security research, and CTF writeups. Currently deep div
 | [control-flow-comparisons.md](control-flow-comparisons.md) | cmp, jumps, loops, arrays of pointers & full examples |
 | [shared-libraries-abi.md](shared-libraries-abi.md) | Shared libraries (.so), call mechanics, ABI & register shuffle |
 | [abi-functions-syscalls.md](abi-functions-syscalls.md) | ABI rules, library wrappers vs raw syscall, caller/callee-saved & stack LIFO |
+| [little-endian-sign-extension.md](little-endian-sign-extension.md) | Little-endian byte order, reading hex in Ghidra & sign extension (movsx/movsxd) |
+| [syscall-read-write-file.md](syscall-read-write-file.md) | Chained syscalls: open → read → write → exit with register flow |

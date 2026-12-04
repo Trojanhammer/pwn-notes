@@ -2,7 +2,21 @@
 
 ## 1. What is Little-Endian?
 
-x86-64 (Intel/AMD) store multi-byte values dalam RAM dari **least significant byte dulu** — byte paling kanan disimpan kat address paling rendah.
+Simple rule: **dalam RAM, bytes selalu tersusun normal** (low address → high address). Little-endian only "happen" bila CPU **angkut** multi-byte value dari RAM masuk register — CPU flip byte order semasa loading.
+
+```text
+TULIS KE RAM (byte-by-byte):        BACA DARI RAM KE REGISTER:
+
+mov BYTE PTR [rsp],   0x41          mov eax, [rsp]
+mov BYTE PTR [rsp+1], 0x42
+mov BYTE PTR [rsp+2], 0x43               ┌───────────────┐
+mov BYTE PTR [rsp+3], 0x44               │  0x44434241   │  ← eax
+                                         └───────────────┘
+RAM: 41 42 43 44  ← normal order           reversed!
+     'A''B''C''D'
+```
+
+RAM susun biasa je — `A` dulu, `D` last. Tapi bila CPU load 4 bytes masuk `eax` sekaligus, dia treat byte kat **address terendah** (`0x41`) sebagai **least significant** — so dalam register nampak `0x44434241`.
 
 ### RAM vs CPU Register — The Golden Rule
 
@@ -17,9 +31,25 @@ Byte order dalam RAM selalu **terbalik** berbanding dalam register:
     'A'    'B'    'C'    'D'                      "DCBA"
 ```
 
-**Strings in RAM** — stored byte-by-byte dari low ke high address, so `41 42 43 44` = "ABCD" readable. `write` syscall print ikut order RAM = betul.
+**Strings in RAM** — stored byte-by-byte, so `41 42 43 44` = "ABCD" readable. `write` syscall baca terus dari RAM = print betul, no reversal.
 
-**Numbers in registers** — bila `mov eax, [rdi]` load 4 bytes dari RAM, hasilnya `0x44434241` dalam register — highest address byte (`0x44`) duduk kat kiri register.
+**Numbers in registers** — bila `mov eax, [rdi]` load 4 bytes dari RAM, hasilnya `0x44434241` dalam register — highest address byte (`0x44`) duduk kat kiri.
+
+### Stack (`rsp`) — Tetap Normal Order
+
+`rsp` point ke stack memory — bila tulis byte-by-byte guna `BYTE PTR [rsp+N]`, bytes tersusun **normal** dalam RAM (sama macam string), bukan reversed:
+
+```text
+mov BYTE PTR [rsp],   0x2f   ; '/'   → [rsp+0] = 2f
+mov BYTE PTR [rsp+1], 0x66   ; 'f'   → [rsp+1] = 66
+mov BYTE PTR [rsp+2], 0x6c   ; 'l'   → [rsp+2] = 6c
+mov BYTE PTR [rsp+3], 0x61   ; 'a'   → [rsp+3] = 61
+mov BYTE PTR [rsp+4], 0x67   ; 'g'   → [rsp+4] = 67
+
+RAM: 2f 66 6c 61 67 → "/flag" ← readable, normal order
+```
+
+Reversal only happen kalau load semua bytes sekaligus ke register (`mov rax, [rsp]`). Kalau tulis/baca byte-by-byte, order kekal normal.
 
 ---
 

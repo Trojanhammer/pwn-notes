@@ -13,23 +13,39 @@ CPU kena angkut data dari RAM ke register dulu before boleh process apa-apa. Reg
 
 `mov dst, src` bukan "pindah" — dia **copy** nilai dari kanan ke kiri. Nilai asal kekal tak hilang.
 
-### Register Sizes — Pecahan RAX & RBX
+### Register Sizes — Pecahan RAX
+
 64-bit register dipecah kepada bahagian kecil supaya boleh load data 1 byte without touching yang lain:
 
 ```text
-RAX (8 bytes / 64-bit)
-└── EAX (4 bytes / 32-bit)
-    └── AX (2 bytes / 16-bit)
-        ├── AH (1 byte — high)
-        └── AL (1 byte — low)  ← 1 byte paling bawah
+ 63      31      15   8 7      0
+ ┌───────────────────────────────┐
+ │              RAX   (64-bit)  │
+ └───────────────────────────────┘
+                 ┌───────────────┐
+                 │  EAX (32-bit) │
+                 └───────────────┘
+                         ┌───────┐
+                         │  AX   │  (16-bit)
+                         └───────┘
+                         ┌───┬───┐
+                         │AH │AL │  (8-bit each)
+                         └───┴───┘
+                          high low
 ```
 
-* `RAX → EAX → AX → AL` (1 byte hujung bagi RAX)
-* `RBX → EBX → BX → BL` (1 byte hujung bagi RBX)
+* `RAX` — full 64-bit (bytes 0–7)
+* `EAX` — lower 32 bits (bytes 0–3)
+* `AX`  — lower 16 bits (bytes 0–1)
+* `AH`  — byte 1 (high byte of AX)
+* `AL`  — byte 0 (lowest byte) ← paling selalu guna untuk single char
+
+Registers lain ikut pattern sama:
+* `RBX → EBX → BX → BH / BL`
 * `RDI → EDI → DI → DIL`
 * `RSI → ESI → SI → SIL`
 
-Sebab tu dalam Assembly kau nampak `al` dan `bl` bila deal dengan single bytes (cth: characters) — diorang ni subset of `rax` dan `rbx`, bukan registers lain.
+Sebab tu dalam Assembly nampak `al` dan `bl` bila deal dengan single bytes (cth: characters) — diorang ni subset of `rax` dan `rbx`, bukan registers lain.
 
 ```asm
 mov rax, 0x1234567890abcdef   # rax = full 64-bit
