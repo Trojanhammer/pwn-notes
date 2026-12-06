@@ -24,3 +24,4 @@ Personal notes on Linux, security research, and CTF writeups. Currently deep div
 | [syscall-read-write-file.md](syscall-read-write-file.md) | Chained syscalls: open → read → write → exit with register flow |
 | [stack-frame-access.md](stack-frame-access.md) | Stack direction, caller frame access, stale data recovery (`[rsp ± offset]`) |
 | [stack-rsp-rbp-clearing.md](stack-rsp-rbp-clearing.md) | `rsp` vs `rbp`, lazy deletion, manual loop & `rep stosq` stack clearing |
+| [stack-scratch-distinct-bytes.md](stack-scratch-distinct-bytes.md) | Stack as 256-byte lookup table, counting distinct bytes, `movzx` & clear-scan-count pattern |
