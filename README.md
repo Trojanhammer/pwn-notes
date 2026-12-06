@@ -23,3 +23,4 @@ Personal notes on Linux, security research, and CTF writeups. Currently deep div
 | [little-endian-sign-extension.md](little-endian-sign-extension.md) | Little-endian byte order, reading hex in Ghidra & sign extension (movsx/movsxd) |
 | [syscall-read-write-file.md](syscall-read-write-file.md) | Chained syscalls: open → read → write → exit with register flow |
 | [stack-frame-access.md](stack-frame-access.md) | Stack direction, caller frame access, stale data recovery (`[rsp ± offset]`) |
+| [stack-rsp-rbp-clearing.md](stack-rsp-rbp-clearing.md) | `rsp` vs `rbp`, lazy deletion, manual loop & `rep stosq` stack clearing |
