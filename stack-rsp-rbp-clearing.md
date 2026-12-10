@@ -16,6 +16,9 @@ Dunia real:           Memory stack:
 
 Dunia real tambah kotak dari bawah ke atas. Memory stack = terbalik — tambah dari atas ke bawah (high ke low address). `rsp` selalu duduk kat paling bawah (low address) = kotak paling baru.
 
+- `rbp` = penanda "mula dari sini" untuk function semasa — tapak tetap, tak bergerak
+- `rsp` = "pintu keluar-masuk" stack — setiap `push` dan `pop` wajib melalui `rsp`, dan `rsp` bergerak naik/turun mengikutnya
+
 ---
 
 ## 1. Full Stack Layout — `rsp` vs `rbp`
