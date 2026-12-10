@@ -2,6 +2,22 @@
 
 ---
 
+## 0. Cara Senang Ingat — Terbalik dari Dunia Real
+
+```text
+Dunia real:           Memory stack:
+
+   [kotak C]          [ LOW ADDRESS ]  <- rsp (top of stack)
+   [kotak B]          [kotak C]  <- masuk last
+   [kotak A]          [kotak B]
+   =========          [kotak A]  <- masuk dulu
+   (lantai)           [ HIGH ADDRESS ]
+```
+
+Dunia real tambah kotak dari bawah ke atas. Memory stack = terbalik — tambah dari atas ke bawah (high ke low address). `rsp` selalu duduk kat paling bawah (low address) = kotak paling baru.
+
+---
+
 ## 1. Full Stack Layout — `rsp` vs `rbp`
 
 ```text
