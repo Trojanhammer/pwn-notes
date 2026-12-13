@@ -26,3 +26,5 @@ Personal notes on Linux, security research, and CTF writeups. Currently deep div
 | [stack-rsp-rbp-clearing.md](stack-rsp-rbp-clearing.md) | `rsp` vs `rbp`, lazy deletion, manual loop & `rep stosq` stack clearing |
 | [stack-scratch-distinct-bytes.md](stack-scratch-distinct-bytes.md) | Stack as 256-byte lookup table, counting distinct bytes, `movzx` & clear-scan-count pattern |
 | [argv-envp-stack-layout.md](argv-envp-stack-layout.md) | `argc`/`argv`/`envp` layout at startup, `FOO=xxx` stack shifting, gdb vs shell address mismatch |
+| [reverse-eng-binary-format.md](reverse-eng-binary-format.md) | Binary file format parsing, magic number vs version, `__attribute__((packed))`, GDB→Python `struct.pack` table |
+| [binary-patching.md](binary-patching.md) | ELF binary patching: NOP, flip jumps, patch comparisons, hardcoded strings, `.find()` gotcha |
