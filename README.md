@@ -28,3 +28,4 @@ Personal notes on Linux, security research, and CTF writeups. Currently deep div
 | [argv-envp-stack-layout.md](argv-envp-stack-layout.md) | `argc`/`argv`/`envp` layout at startup, `FOO=xxx` stack shifting, gdb vs shell address mismatch |
 | [reverse-eng-binary-format.md](reverse-eng-binary-format.md) | Binary file format parsing, magic number vs version, `__attribute__((packed))`, GDB→Python `struct.pack` table |
 | [binary-patching.md](binary-patching.md) | ELF binary patching: NOP, flip jumps, patch comparisons, hardcoded strings, `.find()` gotcha |
+| [buffer-overflow-stack-frame.md](buffer-overflow-stack-frame.md) | Stack frame lifecycle, buffer overflow offset calc, canary, little-endian, exploit workflow |
