@@ -114,6 +114,8 @@ Kalau tertimpa semasa overflow → program crash dengan `*** stack smashing dete
 
 ### Little-Endian & `\n`
 
+- **LSB** = Least Significant Byte — byte paling kecil nilainya (hujung kanan nombor)
+- **MSB** = Most Significant Byte — byte paling besar nilainya (hujung kiri nombor)
 - x86-64 simpan bytes terbalik dalam register — LSB kat alamat terendah
 - `\n` (Enter) = `0x0a` = 1 byte — kira sebagai input, boleh melimpah masuk ke variable sebelah kalau hantar tepat kat sempadan offset
 
