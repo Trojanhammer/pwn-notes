@@ -323,3 +323,46 @@ done
 ```
 
 Average ~8 cubaan je dapat (1/16 chance tiap run × 16 nilai per round).
+
+---
+
+## 11. Stack Canary Bypass
+
+Canary = nilai random 8 bytes antara local vars dan saved rbp. LSB sentiasa `0x00`. Program check canary sebelum `ret` — kalau berubah, terus crash.
+
+```text
+[rbp - 0x48]  ← buffer mula
+[rbp - 0x08]  ← canary  (kena kekal sama)
+[rbp + 0x00]  ← saved rbp
+[rbp + 0x08]  ← return address  ← target
+```
+
+### Cara bypass
+
+**Cara 1 — Leak dulu, then overflow**
+
+Kalau binary ada `printf` atau `puts` yang boleh print stack content, kita boleh baca nilai canary sebelum overflow. Steps:
+
+1. Hantar input yang buat program print canary value
+2. Baca nilai canary dari output
+3. Overflow dengan canary yang betul dalam payload
+
+```text
+payload = b"A" * offset_to_canary + canary_value + b"B" * 8 + target_address
+```
+
+**Cara 2 — Brute force (fork-based)**
+
+Kalau program buat `fork()` untuk handle setiap connection, canary **sama** untuk semua child processes. Boleh brute force satu byte at a time (256 cubaan je untuk 8 bytes = 2048 total).
+
+**Cara 3 — Format string leak**
+
+Kalau ada `printf(user_input)` tanpa format specifier, boleh guna `%p` atau `%lx` untuk leak stack addresses termasuk canary.
+
+```bash
+python3 -c 'print("%p " * 20)' | ./target   # leak 20 stack values
+```
+
+### Kenapa LSB canary sentiasa 0x00?
+
+Supaya `strlen()` / `printf()` berhenti kat situ — string functions berhenti bila jumpa null byte. Kalau canary ada `\x00` di depan, string leak dari buffer tak boleh overwrite canary accidentally.
