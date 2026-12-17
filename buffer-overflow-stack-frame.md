@@ -2,7 +2,43 @@
 
 ---
 
-## 1. Core Registers
+## 1. lea vs mov — Buffer atau Pointer?
+
+Bila tengok assembly, boleh tahu sama ada `[rbp-X]` tu buffer sebenar atau pointer ke heap:
+
+```asm
+; BUFFER kat stack — lea ambil address itu sendiri
+lea rax, [rbp-0x40]          ; rax = alamat [rbp-0x40]
+mov rsi, rax
+call read@plt                 ; read baca terus ke stack [rbp-0x40]
+```
+
+```asm
+; POINTER ke heap — mov load nilai 8 bytes dari situ
+mov rax, QWORD PTR [rbp-0x10]  ; rax = nilai dalam [rbp-0x10] = heap address
+mov rsi, rax
+call read@plt                   ; read baca ke heap, bukan stack
+```
+
+**Ringkas:**
+- `lea rax, [rbp-X]` → buffer ada kat stack, address = `rbp-X`
+- `mov rax, QWORD PTR [rbp-X]` → pointer, nilai dalam `[rbp-X]` adalah address lain (heap)
+
+Penting bila kira offset overflow — kalau pointer ke heap, kena cari `memcpy` destination untuk tahu stack buffer sebenar:
+
+```text
+(gdb) disas challenge
+; cari:
+lea rax, [rbp - 0x??]   ← stack buffer destination
+mov rdi, rax
+call memcpy@plt
+
+; offset = 0x?? + 8
+```
+
+---
+
+## 2. Core Registers
 
 | Register | Role |
 | :--- | :--- |
