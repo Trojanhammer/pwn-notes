@@ -2,7 +2,86 @@
 
 ---
 
-## 1. lea vs mov — Buffer atau Pointer?
+## 1. .text vs Stack vs Registers — Jangan Keliru
+
+Tiga tempat berbeza dalam memori, tiga fungsi berbeza:
+
+```text
+┌─────────────────────────────────────────────────────────────┐
+│  1. .text (RAM)          │  Izin: R-X (execute, tak tulis)  │
+│                          │                                   │
+│  0x555551a5: mov rbp,rsp │  ← Instructions duduk sini       │
+│  0x555551a9: lea rsi,...  │  ← "disas challenge" tunjuk ni  │
+│  0x555551ad: call read   │                                   │
+│  0x555551b2: ret         │                                   │
+├─────────────────────────────────────────────────────────────┤
+│  2. CPU Registers        │  Poket dalam cip CPU (bukan RAM) │
+│                          │                                   │
+│  RIP = 0x555551a9        │  ← Tunjuk next instruction       │
+│  RBP = 0x7fffffffe150   │  ← Tunjuk lantai stack frame     │
+│  RSI = 0x7fffffffe110   │  ← Tunjuk buffer dalam stack     │
+├─────────────────────────────────────────────────────────────┤
+│  3. Stack (RAM)          │  Izin: RW- (data, tak execute)   │
+│                          │                                   │
+│  0x7fffffffe158: 0x55555090  ← Return Address (target kita) │
+│  0x7fffffffe150: 0x7ffe170   ← Saved RBP                   │
+│  0x7fffffffe110: [ input ]   ← Buffer (data kita masuk sini)│
+└─────────────────────────────────────────────────────────────┘
+```
+
+**Layout penuh dalam RAM (Low → High address):**
+
+```text
+▲  LOW ADDRESS (0x400000 lebih kurang)
+│
+│  ┌──────────────┐  Izin: R-X
+│  │    .text     │  Instructions (kod program) — disas tunjuk ni
+│  ├──────────────┤  Izin: R--
+│  │   .rodata    │  Read-only data — string literal, contoh: "You win!\n"
+│  ├──────────────┤  Izin: RW-
+│  │    .data     │  Global/static variables yang dah ada nilai awal
+│  ├──────────────┤  Izin: RW-
+│  │    .bss      │  Global/static variables yang belum ada nilai (auto zero)
+│  ├──────────────┤
+│  │              │
+│  │     Heap     │  malloc() / heap buffer — membesar ke BAWAH (high address)
+│  │      ↓       │
+│  │              │
+│  │    (gap)     │
+│  │              │
+│  │      ↑       │
+│  │    Stack     │  Local variables, saved rbp, return address
+│  │              │  membesar ke ATAS (low address)
+│  ├──────────────┤
+│  │  argv/envp   │  String data (PATH=..., ./program)
+│
+▼  HIGH ADDRESS (0x7fffffffffff lebih kurang)
+```
+
+**Ringkas tiap section:**
+
+| Section | Izin | Isi |
+| :--- | :--- | :--- |
+| `.text` | R-X | Instructions — semua `mov`, `lea`, `call`, `ret` |
+| `.rodata` | R-- | String literals — `"You win!"`, format strings `%d` |
+| `.data` | RW- | Global vars dengan nilai — `int x = 5;` |
+| `.bss` | RW- | Global vars tanpa nilai — `int x;` (auto 0) |
+| Heap | RW- | `malloc()` — grows down (ke high address) |
+| Stack | RW- | Local vars, saved rbp, return address — grows up (ke low address) |
+
+**Normal confusion:** `disas challenge` dalam GDB tunjuk instructions dalam `.text` — **bukan** apa yang ada dalam stack. Stack cuma simpan data (nilai, pointer, return address).
+
+**Aliran shellcode injection:**
+1. Kita tulis shellcode ke dalam **stack** (via buffer overflow)
+2. Overwrite **return address** (dalam stack) untuk tunjuk ke shellcode tadi
+3. `ret` → CPU load return address ke **RIP**
+4. RIP tunjuk ke stack → CPU cuba execute bytes kat situ
+
+Sebab itu ada **NX bit** (No-Execute) — stack diset RW- (tak boleh execute). Kalau NX aktif, shellcode dalam stack akan crash. Kena guna teknik lain (ROP).
+
+---
+
+## 2. lea vs mov — Buffer atau Pointer?
 
 Bila tengok assembly, boleh tahu sama ada `[rbp-X]` tu buffer sebenar atau pointer ke heap:
 
